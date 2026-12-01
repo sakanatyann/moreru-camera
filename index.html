@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffb6cf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="盛れるカメラ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>盛れるカメラ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff0f5,#1d1320);--panel:light-dark(#ffffff,#2b1d2f);--ink:light-dark(#4a2a3c,#fde8f1);--body:light-dark(#ffb6cf,#d9739a);--body2:light-dark(#ff8fb6,#b9567d);--mint:light-dark(#9fe6d2,#5cc3a8);--soft:light-dark(#ffe1ec,#45293f);--rose:light-dark(#ff5c93,#ff7fab);--sub:light-dark(#9a7088,#d4aec2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:radial-gradient(circle at 12% 8%,var(--soft) 0 60px,transparent 61px),radial-gradient(circle at 92% 30%,var(--soft) 0 90px,transparent 91px);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(4vw,12px) 40px;display:grid;gap:18px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font:400 32px/1.05 "Mochiy Pop One",sans-serif;margin:6px 0 0;grid-column:1/-1;color:var(--rose)}
+h1 small{font:700 14px "Zen Maru Gothic",sans-serif;color:var(--sub);margin-left:8px}
+.cam{position:relative;background:linear-gradient(160deg,var(--body),var(--body2));border-radius:40px;padding:58px 16px 18px;box-shadow:0 14px 0 var(--body2),0 22px 40px rgba(200,60,110,.25)}
+.cam::before{content:"";position:absolute;top:-14px;left:34px;width:84px;height:26px;border-radius:14px 14px 0 0;background:var(--body2)}
+.lens{position:absolute;top:10px;right:22px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 5px,#6b5a8e 6px 11px,#2c2340 12px);border:5px solid #fff}
+.flash{position:absolute;top:16px;left:24px;width:46px;height:28px;border-radius:10px;background:linear-gradient(135deg,#fff,#fff6c9);border:3px solid #fff}
+.cam .logo{position:absolute;top:18px;left:84px;font:400 15px "Mochiy Pop One",sans-serif;color:#fff;letter-spacing:.02em}
+.screen{background:var(--panel);border-radius:26px;padding:10px;min-height:340px;display:grid;place-items:center;position:relative;border:6px solid #fff}
+canvas{max-width:100%;max-height:62vh;border-radius:18px;touch-action:none;display:block}
+.sparkle{position:absolute;color:#fff;pointer-events:none}
+.s1{top:70px;left:-6px;width:26px}.s2{bottom:80px;right:-8px;width:22px}.s3{top:-6px;right:84px;width:18px}
+@media(prefers-reduced-motion:no-preference){.sparkle{animation:tw 2.4s ease-in-out infinite}.s2{animation-delay:.8s}.s3{animation-delay:1.6s}@keyframes tw{50%{transform:scale(.6) rotate(20deg);opacity:.6}}}
+.shutterRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.round{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:50%;width:clamp(46px,13vw,56px);height:clamp(46px,13vw,56px);background:#fff;color:var(--rose);cursor:pointer;box-shadow:0 4px 0 var(--body2);display:grid;place-items:center;line-height:1.1;flex:none}
+.shutter{width:84px;height:84px;border-radius:50%;border:6px solid #fff;background:radial-gradient(circle at 40% 35%,#ff9cc0,var(--rose));color:#fff;font:400 15px "Mochiy Pop One",sans-serif;cursor:pointer;box-shadow:0 6px 0 var(--body2);flex:none}
+.big{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:999px;padding:14px 26px;background:var(--rose);color:#fff;cursor:pointer;min-height:48px;box-shadow:0 4px 0 var(--body2)}
+.panel{background:var(--panel);border-radius:30px;padding:14px;display:grid;gap:14px;border:3px solid var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);border-radius:999px;padding:5px}
+.tab{font:inherit;font-weight:700;font-size:13px;white-space:nowrap;padding:0 4px;border:0;border-radius:999px;background:transparent;color:var(--ink);min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--rose);color:#fff}
+.sec{display:grid;gap:10px}.sec[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--soft);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.btn:focus-visible,.big:focus-visible,.tab:focus-visible,.round:focus-visible,.shutter:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+label.s{display:grid;grid-template-columns:5em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-weight:700;font-size:15px}
+label.s output{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--rose);height:28px}
+.hint{font-size:14px;color:var(--sub);margin:0;min-height:1.5em}
+.filters{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px}
+.chip{flex:none;border:3px solid transparent;border-radius:20px;padding:4px;background:transparent;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--ink);display:grid;gap:4px;justify-items:center;width:82px;white-space:nowrap}
+.chip i{display:block;width:62px;height:62px;border-radius:16px}
+.chip[aria-pressed=true]{border-color:var(--rose)}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.stamps .chip{width:auto}
+.stamps .chip svg{width:48px;height:48px}
+.flashFx{position:fixed;inset:0;background:#fff;z-index:10;pointer-events:none;opacity:0;display:grid;place-items:center}
+.flashFx b{font:400 46px "Mochiy Pop One",sans-serif;color:var(--rose);transform:rotate(-8deg)}
+.flashFx.go{animation:fl .9s ease-out}
+@keyframes fl{0%{opacity:1}55%{opacity:.95}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.flashFx.go{animation:none}}
+@media(prefers-reduced-motion:no-preference){.big,.btn,.round,.shutter,.chip{transition:transform .12s}.big:active,.btn:active,.round:active,.shutter:active,.chip:active{transform:scale(.92)}}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.screen{padding:0;overflow:hidden;aspect-ratio:3/4;min-height:0;background:#2b1d2f}
+#live{width:100%;height:100%;object-fit:cover;border-radius:20px;max-height:none}
+.topbar{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:3}
+.mini{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:999px;padding:0 14px;min-height:40px;background:rgba(255,255,255,.9);color:var(--rose);cursor:pointer}
+.mini[aria-pressed=true]{background:var(--rose);color:#fff}
+.count{position:absolute;inset:0;display:none;place-items:center;font:400 120px "Mochiy Pop One",sans-serif;color:#fff;text-shadow:0 6px 0 var(--rose);z-index:4;pointer-events:none}
+.count.on{display:grid}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#ffe1ec;padding:20px;z-index:2}
+.msg[hidden]{display:none}
+.res{position:fixed;inset:0;background:rgba(40,10,30,.9);display:none;place-items:center;padding:20px;z-index:9}
+.res.on{display:grid}
+.res img{max-width:100%;max-height:68vh;border-radius:20px;border:6px solid #fff;display:block;margin:0 auto}
+.res .row{justify-content:center;margin-top:16px}
+.res .btn{background:#fff;border-color:#fff;color:var(--rose)}
+a.big{text-decoration:none;display:inline-grid;place-items:center}
+</style></head><body>
+<div class="wrap">
+<h1>盛れるカメラ<small>ライブでかわいく</small></h1>
+<div class="cam">
+<span class="flash"></span><span class="logo">moreru</span><span class="lens"></span>
+<svg class="sparkle s1" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg>
+<svg class="sparkle s2" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg>
+<svg class="sparkle s3" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg>
+<div class="screen">
+<canvas id="live"></canvas>
+<div class="msg" id="msg"><div><p id="msgT">カメラを起動しています…</p><button class="big" id="retry" hidden>カメラを使う</button></div></div>
+<div class="topbar"><button class="mini" id="timer" aria-pressed="false">タイマー3秒</button><button class="mini" id="flip">切り替え</button></div>
+<div class="count" id="count"></div>
+</div>
+<div class="shutterRow">
+<button class="round" id="lib">写真</button>
+<button class="round" id="reset">けす</button>
+<button class="shutter" id="shoot">パシャ</button>
+<button class="round" id="cmp">比較</button>
+<button class="round" id="rand">おまかせ</button>
+</div>
+</div>
+<div class="panel">
+<div class="tabs" role="tablist" id="tabs">
+<button class="tab" role="tab" data-s="face" aria-selected="true">顔</button>
+<button class="tab" role="tab" data-s="skin" aria-selected="false">肌</button>
+<button class="tab" role="tab" data-s="flt" aria-selected="false">フィルター</button>
+<button class="tab" role="tab" data-s="stp" aria-selected="false">スタンプ</button>
+</div>
+<div class="sec" id="sec-face">
+<p class="hint" id="ai">顔認識AIを準備中…</p>
+<label class="s">デカ目<input type="range" id="aEye" min="0" max="100" value="40"><output>40</output></label>
+<label class="s">小顔<input type="range" id="aSlim" min="0" max="100" value="40"><output>40</output></label>
+</div>
+<div class="sec" id="sec-skin" hidden>
+<label class="s">美肌<input type="range" id="smooth" min="0" max="100" value="50"><output>50</output></label>
+<label class="s">美白<input type="range" id="white" min="0" max="100" value="30"><output>30</output></label>
+<label class="s">チーク<input type="range" id="blush" min="0" max="100" value="35"><output>35</output></label>
+</div>
+<div class="sec" id="sec-flt" hidden><div class="filters" id="filters"></div></div>
+<div class="sec" id="sec-stp" hidden>
+<p class="hint">顔の動きについてきます。もう一度タップで外せます</p>
+<div class="stamps" id="stamps"></div>
+</div>
+</div>
+</div>
+<div class="flashFx" id="flashFx" aria-hidden="true"><b>パシャ！</b></div>
+<div class="res" id="res"><div>
+<img id="outImg" alt="撮った写真">
+<div class="row">
+<a class="big" id="dl" download="moreru.jpg">保存する</a>
+<button class="btn" id="share" hidden>シェア</button>
+<button class="btn" id="again">撮り直す</button>
+</div>
+</div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script type="module">
+const $=id=>document.getElementById(id);
+const cv=$('live'),ctx=cv.getContext('2d',{willReadFrequently:true});
+const tmp=document.createElement('canvas'),tctx=tmp.getContext('2d');
+const video=document.createElement('video');video.playsInline=true;video.muted=true;
+let facing='user',stream=null,lmk=null,lm=null,filter=0,showOrig=false,still=null,lastT=-1;
+const FILTERS=[['ナチュラル','none'],['ピーチ','saturate(1.12) sepia(.12) brightness(1.04)'],['ミルク','contrast(.9) brightness(1.1) saturate(.85)'],['さくら','hue-rotate(-8deg) saturate(1.18) brightness(1.06)'],['クール','hue-rotate(12deg) saturate(.9) brightness(1.04)'],['フィルム','sepia(.3) contrast(.92) saturate(.9)'],['モノクロ','grayscale(1) contrast(1.05)']];
+const SW=['#e9c9b8,#9fb3cc','#ffc7a8,#c9a3b8','#f6e6e0,#c6d3e8','#ffc2d6,#b3a3e0','#cfe3f5,#8fb0e0','#e3cfa8,#9a9480','#ddd,#777'];
+$('filters').innerHTML=FILTERS.map((f,i)=>`<button class="chip" data-f="${i}" aria-pressed="${i===0}"><i style="background:linear-gradient(135deg,${SW[i]})"></i>${f[0]}</button>`).join('');
+const heart=(c,x,y,r,col)=>{c.save();c.translate(x,y);c.scale(r/10,r/10);c.beginPath();c.moveTo(0,4);c.bezierCurveTo(-12,-5,-6,-14,0,-7);c.bezierCurveTo(6,-14,12,-5,0,4);c.fillStyle=col;c.fill();c.restore()};
+const star=(c,x,y,r,col)=>{c.save();c.translate(x,y);c.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*.28:r;c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}c.closePath();c.fillStyle=col;c.shadowColor='rgba(255,255,255,.9)';c.shadowBlur=r*.8;c.fill();c.restore()};
+const STAMPS=[
+{id:'cat',n:'ねこ耳',ic:'<path d="M6 40 L10 6 L26 26Z M42 40 L38 6 L22 26Z" fill="#ff9cc0" stroke="#fff" stroke-width="3"/><path d="M11 30 L13 14 L21 25Z M37 30 L35 14 L27 25Z" fill="#ff5c93"/>',
+d(c){for(const s of[-1,1]){c.beginPath();c.moveTo(s*30,-20);c.lineTo(s*88,-150);c.lineTo(s*105,-15);c.closePath();c.fillStyle='#ffb0cb';c.strokeStyle='#fff';c.lineWidth=8;c.lineJoin='round';c.stroke();c.fill();
+c.beginPath();c.moveTo(s*50,-32);c.lineTo(s*85,-118);c.lineTo(s*93,-30);c.closePath();c.fillStyle='#ff6f9f';c.fill()}}},
+{id:'bun',n:'うさ耳',ic:'<ellipse cx="16" cy="22" rx="7" ry="19" fill="#fff" stroke="#ffb0cb" stroke-width="2"/><ellipse cx="32" cy="22" rx="7" ry="19" fill="#fff" stroke="#ffb0cb" stroke-width="2"/><ellipse cx="16" cy="24" rx="3" ry="13" fill="#ffb0cb"/><ellipse cx="32" cy="24" rx="3" ry="13" fill="#ffb0cb"/>',
+d(c){for(const s of[-1,1]){c.save();c.translate(s*42,-110);c.rotate(s*.18);c.beginPath();c.ellipse(0,0,28,92,0,0,7);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.15)';c.shadowBlur=10;c.fill();c.shadowBlur=0;c.beginPath();c.ellipse(0,8,13,70,0,0,7);c.fillStyle='#ffb0cb';c.fill();c.restore()}}},
+{id:'rib',n:'リボン',ic:'<path d="M24 24 L6 12 L6 36Z M24 24 L42 12 L42 36Z" fill="#ff5c93"/><circle cx="24" cy="24" r="6" fill="#ff9cc0"/>',
+d(c){c.save();c.translate(70,-45);c.rotate(.35);c.fillStyle='#ff5c93';for(const s of[-1,1]){c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(s*30,-45,s*62,-30);c.quadraticCurveTo(s*70,0,s*62,30);c.quadraticCurveTo(s*30,45,0,0);c.fill()}c.beginPath();c.arc(0,0,15,0,7);c.fillStyle='#ff9cc0';c.fill();c.restore()}},
+{id:'crn',n:'ティアラ',ic:'<path d="M6 34 L10 14 L18 24 L24 8 L30 24 L38 14 L42 34Z" fill="#ffd36b" stroke="#fff" stroke-width="2"/><circle cx="24" cy="26" r="4" fill="#ff5c93"/>',
+d(c){c.beginPath();c.moveTo(-70,-20);c.lineTo(-60,-75);c.lineTo(-32,-45);c.lineTo(0,-100);c.lineTo(32,-45);c.lineTo(60,-75);c.lineTo(70,-20);c.quadraticCurveTo(0,-32,-70,-20);c.fillStyle='#ffd36b';c.strokeStyle='#fff';c.lineWidth=6;c.lineJoin='round';c.stroke();c.fill();
+for(const [x,y,col] of[[0,-48,'#ff5c93'],[-38,-36,'#9fe6d2'],[38,-36,'#9fe6d2']]){c.beginPath();c.arc(x,y,9,0,7);c.fillStyle=col;c.fill()}}},
+{id:'hrt',n:'ハート',ic:'<path d="M24 40 C4 26 10 8 24 18 C38 8 44 26 24 40Z" fill="#ff5c93"/>',
+d(c){for(const [x,y,r] of[[-140,-20,26],[135,-60,20],[-120,-120,16],[150,60,24],[-155,90,14],[110,-150,13]])heart(c,x,y,r,'#ff5c93')}},
+{id:'kira',n:'キラキラ',ic:'<path d="M24 4l4 16 16 4-16 4-4 16-4-16-16-4 16-4z" fill="#ffd36b"/>',
+d(c){for(const [x,y,r] of[[-130,-90,26],[140,-110,20],[-150,60,18],[150,40,28],[0,-190,16],[-90,-170,12],[95,-185,14]])star(c,x,y,r,'#fff8d6')}},
+{id:'hige',n:'ねこ鼻',ic:'<path d="M18 22 h12 l-6 7z" fill="#ff5c93"/><path d="M4 24h12M4 30l12-3M44 24H32M44 30l-12-3" stroke="#4a2a3c" stroke-width="2" stroke-linecap="round"/>',
+nose:true,d(c){c.beginPath();c.moveTo(-14,-8);c.lineTo(14,-8);c.lineTo(0,8);c.closePath();c.fillStyle='#ff6f9f';c.fill();c.strokeStyle='rgba(60,30,40,.85)';c.lineWidth=3.5;c.lineCap='round';
+for(const s of[-1,1])for(const [a,b] of[[10,-6],[18,4]]){c.beginPath();c.moveTo(s*40,a*.3);c.lineTo(s*110,b);c.stroke()}}}
+];
+const onStamps=new Set();
+$('stamps').innerHTML=STAMPS.map(t=>`<button class="chip" data-st="${t.id}" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true">${t.ic}</svg>${t.n}</button>`).join('');
+const OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const v=id=>+$(id).value/100;
+async function initAI(){
+try{
+const {FaceLandmarker,FilesetResolver}=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+const fs=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+lmk=await FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numFaces:1});
+$('ai').textContent='AIの準備ができました。顔を映してね';
+}catch(e){$('ai').textContent='顔認識AIを読み込めませんでした。フィルターとスタンプは使えます'}
+}
+async function startCam(){
+if(stream)stream.getTracks().forEach(t=>t.stop());
+try{
+stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
+video.srcObject=stream;await video.play();$('msg').hidden=true;still=null;
+}catch(e){$('msgT').textContent='カメラが使えませんでした。ブラウザの設定でカメラを許可するか、「写真」から選んでね';$('retry').hidden=false;$('msg').hidden=false}
+}
+function frame(){
+const src=still||video,sw=still?still.width:video.videoWidth,sh=still?still.height:video.videoHeight;
+if(sw){
+const W=Math.min(720,sw),H=Math.round(sh*W/sw);
+if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;tmp.width=W;tmp.height=H}
+const mirror=!still&&facing==='user';
+if(lmk&&!still&&video.currentTime!==lastT){lastT=video.currentTime;
+try{const r=lmk.detectForVideo(video,performance.now()),f=r.faceLandmarks&&r.faceLandmarks[0];
+lm=f?f.map(p=>({x:(mirror?1-p.x:p.x)*W,y:p.y*H})):null}catch(e){}}
+ctx.save();ctx.filter=showOrig?'none':FILTERS[filter][1]+(showOrig?'':` brightness(${1+v('white')*.12})`);
+if(mirror){ctx.translate(W,0);ctx.scale(-1,1)}
+ctx.drawImage(src,0,0,W,H);ctx.restore();ctx.filter='none';
+if(!showOrig&&lm)beauty(W,H);
+if(!showOrig)overlays(W,H);
+}
+requestAnimationFrame(frame);
+}
+function warp(W,H,ops){
+if(!ops.length)return;
+let x0=W,y0=H,x1=0,y1=0;for(const o of ops){x0=Math.min(x0,o.x-o.r);y0=Math.min(y0,o.y-o.r);x1=Math.max(x1,o.x+o.r);y1=Math.max(y1,o.y+o.r)}
+x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(W,Math.ceil(x1));y1=Math.min(H,Math.ceil(y1));
+const w=x1-x0,h=y1-y0;if(w<2||h<2)return;
+const img=ctx.getImageData(x0,y0,w,h),s=new Uint8ClampedArray(img.data),d=img.data;
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+const px=x+x0,py=y+y0;let sx=px,sy=py,hit=false;
+for(const o of ops){const dx=px-o.x,dy=py-o.y,q=(dx*dx+dy*dy)/(o.r*o.r);if(q>=1)continue;hit=true;
+if(o.t==='eye'){const k=1-o.p*.5*(1-q);sx+=dx*k-dx;sy+=dy*k-dy}else{const f=(1-q)**2;sx-=o.vx*f;sy-=o.vy*f}}
+if(!hit)continue;
+const ix=Math.max(0,Math.min(w-1,Math.round(sx-x0))),iy=Math.max(0,Math.min(h-1,Math.round(sy-y0))),i=(y*w+x)*4,j=(iy*w+ix)*4;
+d[i]=s[j];d[i+1]=s[j+1];d[i+2]=s[j+2];
+}
+ctx.putImageData(img,x0,y0);
+}
+function beauty(W,H){
+const P=i=>lm[i],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),fw=dist(P(234),P(454)),ops=[];
+const e=v('aEye'),sl=v('aSlim');
+if(e>0)for(const ids of[[33,133,159,145],[362,263,386,374]]){let x=0,y=0;for(const i of ids){x+=lm[i].x;y+=lm[i].y}
+ops.push({t:'eye',x:x/4,y:y/4,r:dist(lm[ids[0]],lm[ids[1]])*1.1,p:e*.7})}
+if(sl>0){const c=P(1);for(const i of[132,58,172,136,361,288,397,365]){const p=P(i);ops.push({t:'slim',x:p.x,y:p.y,r:fw*.2,vx:(c.x-p.x)*sl*.09,vy:(c.y-p.y)*sl*.06})}}
+warp(W,H,ops);
+const sm=v('smooth');
+if(sm>0){tctx.clearRect(0,0,W,H);tctx.filter=`blur(${Math.max(2,fw/45)}px)`;tctx.drawImage(cv,0,0);tctx.filter='none';
+ctx.save();ctx.beginPath();OVAL.forEach((i,k)=>k?ctx.lineTo(P(i).x,P(i).y):ctx.moveTo(P(i).x,P(i).y));ctx.closePath();
+for(const [a,b,k] of[[33,133,.6],[362,263,.6],[61,291,.45]]){const p=P(a),q=P(b),cx=(p.x+q.x)/2,cy=(p.y+q.y)/2,r=dist(p,q)*.8;ctx.moveTo(cx+r,cy);ctx.ellipse(cx,cy,r,r*k,Math.atan2(q.y-p.y,q.x-p.x),0,7)}
+ctx.clip('evenodd');
+ctx.globalAlpha=sm*.7;ctx.drawImage(tmp,0,0);ctx.restore();
+}
+}
+function faceFrame(W,H){
+if(lm){const P=i=>lm[i],a=P(33),b=P(263);return{top:P(10),nose:P(1),w:Math.hypot(P(454).x-P(234).x,P(454).y-P(234).y),ang:Math.atan2(b.y-a.y,b.x-a.x),cheeks:[P(50),P(280)]}}
+return{top:{x:W/2,y:H*.28},nose:{x:W/2,y:H*.48},w:Math.min(W,H)*.45,ang:0,cheeks:null};
+}
+function overlays(W,H){
+const f=faceFrame(W,H),bl=v('blush');
+if(bl>0&&f.cheeks)for(const p of f.cheeks){const r=f.w*.14,g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,100,140,${.38*bl})`);g.addColorStop(1,'rgba(255,100,140,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.75,f.ang,0,7);ctx.fill()}
+if(!lm&&!still)return;
+for(const t of STAMPS){if(!onStamps.has(t.id))continue;const o=t.nose?f.nose:f.top;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(f.ang);ctx.scale(f.w/200,f.w/200);t.d(ctx);ctx.restore()}
+}
+function flash(){const f=$('flashFx');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function take(){
+flash();const url=cv.toDataURL('image/jpeg',.92);$('outImg').src=url;$('dl').href=url;
+cv.toBlob(b=>{const file=new File([b],'moreru.jpg',{type:'image/jpeg'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){$('share').hidden=false;$('share').onclick=()=>navigator.share({files:[file]}).catch(()=>{})}},'image/jpeg',.92);
+setTimeout(()=>$('res').classList.add('on'),350);
+}
+let counting=false;
+$('shoot').onclick=async()=>{if(counting)return;
+if($('timer').getAttribute('aria-pressed')==='true'){counting=true;const c=$('count');c.classList.add('on');
+for(const n of[3,2,1]){c.textContent=n;await new Promise(r=>setTimeout(r,800))}c.classList.remove('on');counting=false}
+take()};
+$('timer').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';lm=null;startCam()};
+$('again').onclick=()=>{$('res').classList.remove('on');if(still)startCam()};
+$('retry').onclick=startCam;
+$('lib').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image();img.onload=()=>{still=img;$('msg').hidden=true;lm=null;
+if(lmk){lmk.setOptions({runningMode:'IMAGE'}).then(()=>{const W=Math.min(720,img.width),H=Math.round(img.height*W/img.width),r=lmk.detect(img),fl=r.faceLandmarks[0];
+lm=fl?fl.map(p=>({x:p.x*W,y:p.y*H})):null;$('ai').textContent=lm?'顔を見つけました':'顔が見つかりませんでした';return lmk.setOptions({runningMode:'VIDEO'})})}};img.src=URL.createObjectURL(f)};
+$('reset').onclick=()=>{onStamps.clear();for(const b of $('stamps').children)b.setAttribute('aria-pressed','false')};
+$('rand').onclick=()=>{onStamps.clear();const pick=STAMPS[Math.random()*STAMPS.length|0].id;onStamps.add(pick);if(Math.random()<.6)onStamps.add(STAMPS[Math.random()*STAMPS.length|0].id);
+for(const b of $('stamps').children)b.setAttribute('aria-pressed',onStamps.has(b.dataset.st));
+filter=Math.random()*FILTERS.length|0;for(const b of $('filters').children)b.setAttribute('aria-pressed',+b.dataset.f===filter)};
+$('cmp').addEventListener('pointerdown',()=>showOrig=true);
+for(const ev of['pointerup','pointerleave','pointercancel'])$('cmp').addEventListener(ev,()=>showOrig=false);
+$('filters').addEventListener('click',e=>{const t=e.target.closest('[data-f]');if(!t)return;filter=+t.dataset.f;for(const b of $('filters').children)b.setAttribute('aria-pressed',b===t)});
+$('stamps').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;const id=t.dataset.st;onStamps.has(id)?onStamps.delete(id):onStamps.add(id);t.setAttribute('aria-pressed',onStamps.has(id))});
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(!t)return;for(const b of $('tabs').children){const on=b===t;b.setAttribute('aria-selected',on);$('sec-'+b.dataset.s).hidden=!on}});
+for(const r of document.querySelectorAll('input[type=range]'))r.addEventListener('input',()=>r.nextElementSibling.textContent=r.value);
+initAI();startCam();requestAnimationFrame(frame);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}else if(!still)startCam()});
+</script>
+</body></html>
