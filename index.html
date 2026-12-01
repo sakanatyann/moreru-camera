@@ -11,6 +11,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>盛れるカメラ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs" crossorigin>
+<link rel="preload" as="fetch" crossorigin="anonymous" href="https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff0f5,#1d1320);--panel:light-dark(#ffffff,#2b1d2f);--ink:light-dark(#4a2a3c,#fde8f1);--body:light-dark(#ffb6cf,#d9739a);--body2:light-dark(#ff8fb6,#b9567d);--mint:light-dark(#9fe6d2,#5cc3a8);--soft:light-dark(#ffe1ec,#45293f);--rose:light-dark(#ff5c93,#ff7fab);--sub:light-dark(#9a7088,#d4aec2)}
@@ -76,6 +80,9 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 .res .row{justify-content:center;margin-top:16px}
 .res .btn{background:#fff;border-color:#fff;color:var(--rose)}
 a.big{text-decoration:none;display:inline-grid;place-items:center}
+.hearts{display:flex;gap:8px;justify-content:center;margin-bottom:10px}.hearts svg{width:26px;height:26px}
+@media(prefers-reduced-motion:no-preference){.hearts svg{animation:bo .9s ease-in-out infinite}.hearts svg:nth-child(2){animation-delay:.15s}.hearts svg:nth-child(3){animation-delay:.3s}@keyframes bo{50%{transform:translateY(-10px) scale(1.15)}}}
+.msg.err .hearts{display:none}
 </style></head><body>
 <div class="wrap">
 <h1>盛れるカメラ<small>ライブでかわいく</small></h1>
@@ -86,7 +93,7 @@ a.big{text-decoration:none;display:inline-grid;place-items:center}
 <svg class="sparkle s3" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg>
 <div class="screen">
 <canvas id="live"></canvas>
-<div class="msg" id="msg"><div><p id="msgT">カメラを起動しています…</p><button class="big" id="retry" hidden>カメラを使う</button></div></div>
+<div class="msg" id="msg"><div><div class="hearts"><svg viewBox="0 0 24 24"><path fill="#ff5c93" d="M12 21C2 14 4 4 12 9c8-5 10 5 0 12z"/></svg><svg viewBox="0 0 24 24"><path fill="#ff5c93" d="M12 21C2 14 4 4 12 9c8-5 10 5 0 12z"/></svg><svg viewBox="0 0 24 24"><path fill="#ff5c93" d="M12 21C2 14 4 4 12 9c8-5 10 5 0 12z"/></svg></div><p id="msgT">カメラを起動中…もうちょっと待ってね</p><button class="big" id="retry" hidden>カメラを使う</button></div></div>
 <div class="topbar"><button class="mini" id="timer" aria-pressed="false">タイマー3秒</button><button class="mini" id="flip">切り替え</button></div>
 <div class="count" id="count"></div>
 </div>
@@ -177,9 +184,9 @@ $('ai').textContent='AIの準備ができました。顔を映してね';
 async function startCam(){
 if(stream)stream.getTracks().forEach(t=>t.stop());
 try{
-stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
+stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:720},height:{ideal:540}},audio:false});
 video.srcObject=stream;await video.play();$('msg').hidden=true;still=null;
-}catch(e){$('msgT').textContent='カメラが使えませんでした。ブラウザの設定でカメラを許可するか、「写真」から選んでね';$('retry').hidden=false;$('msg').hidden=false}
+}catch(e){$('msgT').textContent='カメラが使えませんでした。ブラウザの設定でカメラを許可するか、「写真」から選んでね';$('retry').hidden=false;$('msg').classList.add('err');$('msg').hidden=false}
 }
 function frame(){
 const src=still||video,sw=still?still.width:video.videoWidth,sh=still?still.height:video.videoHeight;
@@ -269,7 +276,8 @@ $('filters').addEventListener('click',e=>{const t=e.target.closest('[data-f]');i
 $('stamps').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;const id=t.dataset.st;onStamps.has(id)?onStamps.delete(id):onStamps.add(id);t.setAttribute('aria-pressed',onStamps.has(id))});
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(!t)return;for(const b of $('tabs').children){const on=b===t;b.setAttribute('aria-selected',on);$('sec-'+b.dataset.s).hidden=!on}});
 for(const r of document.querySelectorAll('input[type=range]'))r.addEventListener('input',()=>r.nextElementSibling.textContent=r.value);
-initAI();startCam();requestAnimationFrame(frame);
+requestAnimationFrame(frame);
+startCam().then(()=>{const go=()=>initAI();'requestIdleCallback' in window?requestIdleCallback(go,{timeout:800}):setTimeout(go,300)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}else if(!still)startCam()});
 </script>
