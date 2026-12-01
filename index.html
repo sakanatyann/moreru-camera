@@ -246,9 +246,12 @@ if(bl>0&&f.cheeks)for(const p of f.cheeks){const r=f.w*.14,g=ctx.createRadialGra
 if(!lm&&!still)return;
 for(const t of STAMPS){if(!onStamps.has(t.id))continue;const o=t.nose?f.nose:f.top;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(f.ang);ctx.scale(f.w/200,f.w/200);t.d(ctx);ctx.restore()}
 }
+window.onSaved=ok=>{$('dl').textContent=ok?'保存したよ！':'保存できませんでした'};
 function flash(){const f=$('flashFx');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 function take(){
 flash();const url=cv.toDataURL('image/jpeg',.92);$('outImg').src=url;$('dl').href=url;
+const nat=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.save;$('dl').textContent='保存する';
+if(nat){$('dl').onclick=e=>{e.preventDefault();$('dl').textContent='保存中…';nat.postMessage(url)}}
 cv.toBlob(b=>{const file=new File([b],'moreru.jpg',{type:'image/jpeg'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){$('share').hidden=false;$('share').onclick=()=>navigator.share({files:[file]}).catch(()=>{})}},'image/jpeg',.92);
 setTimeout(()=>$('res').classList.add('on'),350);
